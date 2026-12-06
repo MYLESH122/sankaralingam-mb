@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Sankaralingam Portfolio</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <section class="login-shell" id="loginView">
+    <div class="login-card">
+      <div class="eyebrow">Portfolio Administration</div>
+      <h1>Admin Login</h1>
+      <p class="muted">Sign in with your Supabase administrator account to manage your portfolio.</p>
+      <div class="error-box hidden" id="loginError"></div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">Email Address</label>
+          <input id="loginEmail" name="email" type="email" required autocomplete="email" placeholder="admin@example.com">
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Enter your password">
+        </div>
+        <button class="btn primary" id="loginBtn" type="submit" style="width:100%">Sign In</button>
+      </form>
+      <div class="login-footer">
+        <a href="/">← Back to Public Portfolio</a>
+        <button class="btn small" id="loginThemeBtn" type="button">Dark mode</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD VIEW -->
+  <div class="hidden" id="dashboardView">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <span class="brand">SANKARALINGAM</span>
+          <span class="badge">Admin Dashboard</span>
+        </div>
+        <div class="topbar-actions">
+          <span class="admin-email" id="adminEmailLabel"></span>
+          <a class="btn small" href="/" target="_blank" rel="noopener">View Public Site</a>
+          <button class="btn small" id="themeBtn" type="button">Dark mode</button>
+          <button class="btn small danger" id="logoutBtn" type="button">Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="dashboard-container">
+      <aside class="sidebar" id="sidebarNav">
+        <button class="btn nav-tab active" data-tab="overview" type="button">Overview</button>
+        <button class="btn nav-tab" data-tab="profile" type="button">Profile &amp; Photo</button>
+        <button class="btn nav-tab" data-tab="projects" type="button">Projects</button>
+        <button class="btn nav-tab" data-tab="skills" type="button">Skills</button>
+        <button class="btn nav-tab" data-tab="achievements" type="button">Achievements</button>
+        <button class="btn nav-tab" data-tab="education" type="button">Education</button>
+        <button class="btn nav-tab" data-tab="experience" type="button">Experience</button>
+        <button class="btn nav-tab" data-tab="research" type="button">Research</button>
+        <button class="btn nav-tab" data-tab="resume" type="button">Resume / CV</button>
+        <button class="btn nav-tab" data-tab="messages" type="button">
+          Messages <span class="badge hidden" id="unreadBadge">0</span>
+        </button>
+        <button class="btn nav-tab" data-tab="settings" type="button">Website Settings</button>
+      </aside>
+
+      <main class="main-content">
+        <!-- OVERVIEW -->
+        <section class="panel active" id="panel-overview">
+          <div class="panel-head">
+            <h2>Dashboard Overview</h2>
+            <button class="btn small" id="refreshOverviewBtn" type="button">Refresh</button>
+          </div>
+          <div class="stats-grid" id="statsGrid"></div>
+          <div class="sub-card">
+            <h3>Quick Actions</h3>
+            <div class="actions-row" style="margin-top:0">
+              <button class="btn primary small" data-jump="profile" type="button">Edit Profile</button>
+              <button class="btn small" data-jump="projects" type="button">Add Project</button>
+              <button class="btn small" data-jump="achievements" type="button">Add Achievement</button>
+              <button class="btn small" data-jump="resume" type="button">Upload Resume</button>
+              <button class="btn small" data-jump="messages" type="button">View Messages</button>
+            </div>
+          </div>
+          <div class="sub-card">
+            <h3>Recent Contact Messages</h3>
+            <div id="recentMessagesList"></div>
+          </div>
+        </section>
+
+        <!-- PROFILE -->
+        <section class="panel" id="panel-profile">
+          <div class="panel-head">
+            <h2>Profile &amp; Personal Details</h2>
+          </div>
+
+          <div class="sub-card">
+            <h3>Profile Photograph</h3>
+            <div class="photo-manager">
+              <div class="photo-preview" id="adminPhotoPreview">No photo</div>
+              <div>
+                <form id="photoUploadForm">
+                  <div class="field">
+                    <label for="profilePhotoInput">Upload JPG, PNG, or WEBP (max 5 MB)</label>
+                    <input id="profilePhotoInput" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+                  </div>
+                  <div class="actions-row" style="margin-top:8px">
+                    <button class="btn primary small" type="submit">Upload Photo</button>
+                    <button class="btn danger small" id="deletePhotoBtn" type="button">Remove Photo</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <form id="profileForm">
+            <div class="form-grid">
+              <div class="field"><label>Full Name *</label><input name="name" required maxlength="120"></div>
+              <div class="field"><label>Professional Title</label><input name="title" maxlength="200"></div>
+              <div class="field"><label>College</label><input name="college" maxlength="200"></div>
+              <div class="field"><label>Department</label><input name="department" maxlength="160"></div>
+              <div class="field"><label>Year</label><input name="year" maxlength="80"></div>
+              <div class="field"><label>Expected Graduation</label><input name="graduation" maxlength="80"></div>
+              <div class="field"><label>CGPA</label><input name="cgpa" maxlength="40"></div>
+              <div class="field"><label>Location</label><input name="location" maxlength="160"></div>
+              <div class="field full"><label>Hero Introduction</label><textarea name="intro" maxlength="1200"></textarea></div>
+              <div class="field full"><label>About Me</label><textarea name="about" maxlength="4000"></textarea></div>
+              <div class="field"><label>Contact Email</label><input name="email" type="email" maxlength="160"></div>
+              <div class="field"><label>Phone Number</label><input name="phone" maxlength="50"></div>
+              <div class="field"><label>LinkedIn URL</label><input name="linkedin" type="url" placeholder="https://linkedin.com/in/..."></div>
+              <div class="field"><label>GitHub URL</label><input name="github" type="url" placeholder="https://github.com/..."></div>
+            </div>
+            <div class="actions-row">
+              <button class="btn primary" type="submit">Save Profile Changes</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- PROJECTS -->
+        <section class="panel" id="panel-projects">
+          <div class="panel-head">
+            <h2>Manage Projects</h2>
+          </div>
+          <form id="projectForm" class="sub-card">
+            <h3 id="projectFormTitle">Add New Project</h3>
+            <input type="hidden" name="id">
+            <div class="form-grid">
+              <div class="field"><label>Project Title *</label><input name="title" required maxlength="180"></div>
+              <div class="field"><label>Category</label><input name="category" placeholder="BME / AI / BCI" maxlength="100"></div>
+              <div class="field"><label>Status</label><input name="status" placeholder="Concept / In progress / Completed" maxlength="100"></div>
+              <div class="field"><label>Technologies (comma separated)</label><input name="tech" placeholder="Python, OpenCV, EEG"></div>
+              <div class="field full"><label>Description</label><textarea name="description" maxlength="3000"></textarea></div>
+              <div class="field"><label>GitHub URL</label><input name="github_url" type="url" placeholder="https://github.com/..."></div>
+              <div class="field"><label>Live Demo URL</label><input name="demo_url" type="url" placeholder="https://..."></div>
+              <div class="field"><label>Documentation URL</label><input name="docs_url" type="url" placeholder="https://..."></div>
+              <div class="field"><label>Display Order</label><input name="display_order" type="number" value="0"></div>
+              <div class="field full">
+                <label>Project Image (JPG, PNG, WEBP; max 5 MB)</label>
+                <input name="image" type="file" accept="image/jpeg,image/png,image/webp">
+              </div>
+              <div class="field full hidden" id="projectRemoveImageWrap">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="projectRemoveImage"> Remove existing project image
+                </label>
+              </div>
+            </div>
+            <div class="actions-row">
+              <button class="btn primary" type="submit">Save Project</button>
+              <button class="btn" id="projectCancelBtn" type="button">Cancel Edit</button>
+            </div>
+          </form>
+          <div class="item-list" id="projectsList"></div>
+        </section>
+
+        <!-- SKILLS -->
+        <section class="panel" id="panel-skills">
+          <div class="panel-head">
+            <h2>Manage Skills</h2>
+          </div>
+          <form id="skillForm" class="sub-card">
+            <h3 id="skillFormTitle">Add New Skill</h3>
+            <input type="hidden" name="id">
+            <div class="form-grid">
+              <div class="field"><label>Skill Name *</label><input name="name" required maxlength="80" placeholder="e.g. Biomedical Signal Processing"></div>
+              <div class="field"><label>Category</label><input name="category" maxlength="60" placeholder="Core, AI / ML, Web..."></div>
+              <div class="field"><label>Display Order</label><input name="display_order" type="number" value="0"></div>
+            </div>
+            <div class="actions-row">
+              <button class="btn primary" type="submit">Save Skill</button>
+              <button class="btn" id="skillCancelBtn" type="button">Cancel Edit</button>
+            </div>
+          </form>
+          <div class="item-list" id="skillsList"></div>
+        </section>
+
+        <!-- ACHIEVEMENTS -->
+        <section class="panel" id="panel-achievements">
+          <div class="panel-head">
+            <h2>Manage Achievements &amp; Certificates</h2>
+          </div>
+          <form id="achievementForm" class="sub-card">
+            <h3 id="achievementFormTitle">Add New Achievement / Certificate</h3>
+            <input type="hidden" name="id">
+            <div class="form-grid">
+              <div class="field"><label>Title *</label><input name="title" required maxlength="200"></div>
+              <div class="field">
+                <label>Category</label>
+                <select name="category">
+                  <option>Awards</option>
+                  <option>Hackathons</option>
+                  <option>Technical Events</option>
+                  <option>Workshops</option>
+                  <option>Certifications</option>
+                  <option>Courses</option>
+                </select>
+              </div>
+              <div class="field"><label>Event / Issuing Organisation</label><input name="event" maxlength="200"></div>
+              <div class="field"><label>Date</label><input name="date" type="date"></div>
+              <div class="field full"><label>Description</label><textarea name="description" maxlength="3000"></textarea></div>
+              <div class="field full">
+                <label>Certificate / Photograph (JPG, PNG, WEBP, or PDF; max 10 MB)</label>
+                <input name="file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+              </div>
+              <div class="field full hidden" id="achievementRemoveFileWrap">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="achievementRemoveFile"> Remove attached certificate file
+                </label>
+              </div>
+            </div>
+            <div class="actions-row">
+              <button class="btn primary" type="submit">Save Achievement</button>
+              <button class="btn" id="achievementCancelBtn" type="button">Cancel Edit</button>
+            </div>
+          </form>
+          <div class="item-list" id="achievementsList"></div>
+        </section>
+
+        <!-- EDUCATION -->
+        <section class="panel" id="panel-education">
+          <div class="panel-head">
+            <h2>Manage Education</h2>
+          </div>
+          <form id="educationForm" class="sub-card">
+            <h3 id="educationFormTitle">Add Education Entry</h3>
+            <input type="hidden" name="id">
+            <div class="form-grid">
+              <div class="field"><label>Qualification *</label><input name="title" required maxlength="200"></div>
+              <div class="field"><label>Institution *</label><input name="institution" required maxlength="200"></div>
+              <div class="field"><label>Year / Period</label><input name="period" maxlength="80" placeholder="2024–2029"></div>
+              <div class="field"><label>Details</label><input name="details" maxlength="500" placeholder="CGPA, highlights..."></div>
+              <div class="field"><label>Display Order</label><input name="display_order" type="number" value="0"></div>
+            </div>
+            <div class="actions-row">
+              <button class="btn primary" type="submit">Save Education</button>
+              <button class="btn" id="educationCancelBtn" type="button">Cancel Edit</button>
+            </div>
+          </form>
+          <div class="item-list" id="educationList"></div>
+        </section>
+
+        <!-- EXPERIENCE -->
+        <section class="panel" id="panel-experience">
+          <div class="panel-head">
+            <h2>Manage Experience</h2>
+          </div>
+          <form id="experienceForm" class="sub-card">
+            <h3 id="experienceFormTitle">Add Experience / Activity</h3>
+            <input type="hidden" name="id">
+            <div class="form-grid">
+              <div class="field"><label>Role / Activity *</label><input name="title" required maxlength="200"></div>
+              <div class="field"><label>Organisation</label><input name="organisation" maxlength="200"></div>
+              <div class="field"><label>Period</label><input name="period" maxlength="80"></div>
+              <div class="field"><label>Display Order</label><input name="display_order" type="number" value="0"></div>
+              <div class="field full"><label>Description</label><textarea name="description" maxlength="3000"></textarea></div>
+            </div>
+            <div class="actions-row">
+              <button class="btn primary" type="submit">Save Experience</button>
+              <button class="btn" id="experienceCancelBtn" type="button">Cancel Edit</button>
+            </div>
+          </form>
+          <div class="item-list" id="experienceList"></div>
+        </section>
+
+        <!-- RESEARCH -->
+        <section class="panel" id="panel-research">
+          <div class="panel-head">
+            <h2>Manage Research &amp; Publications</h2>
+          </div>
+          <form id="researchForm" class="sub-card">
+            <h3 id="researchFormTitle">Add Research / Publication</h3>
+            <input type="hidden" name="id">
+            <div class="form-grid">
+              <div class="field"><label>Title *</label><input name="title" required maxlength="220"></div>
+              <div class="field"><label>Publication / Venue</label><input name="venue" maxlength="200"></div>
+              <div class="field"><label>Date</label><input name="date" maxlength="60"></div>
+              <div class="field"><label>Publication URL</label><input name="url" type="url" placeholder="https://..."></div>
+              <div class="field full"><label>Description</label><textarea name="description" maxlength="3000"></textarea></div>
+            </div>
+            <div class="actions-row">
+              <button class="btn primary" type="submit">Save Research Item</button>
+              <button class="btn" id="researchCancelBtn" type="button">Cancel Edit</button>
+            </div>
+          </form>
+          <div class="item-list" id="researchList"></div>
+        </section>
+
+        <!-- RESUME -->
+        <section class="panel" id="panel-resume">
+          <div class="panel-head">
+            <h2>Resume / CV Management</h2>
+          </div>
+          <div class="sub-card">
+            <h3>Current Resume</h3>
+            <p><strong id="adminResumeName">No resume uploaded yet</strong></p>
+            <p class="muted" id="adminResumeUpdated"></p>
+            <div class="actions-row">
+              <button class="btn small" id="adminResumePreviewBtn" type="button" disabled>Preview PDF</button>
+              <button class="btn danger small" id="adminResumeDeleteBtn" type="button" disabled>Delete Resume</button>
+            </div>
+          </div>
+          <form id="resumeUploadForm" class="sub-card">
+            <h3>Upload or Replace PDF Resume</h3>
+            <div class="field">
+              <label for="resumeFileInput">Choose PDF file (max 10 MB)</label>
+              <input id="resumeFileInput" name="resume" type="file" accept="application/pdf" required>
+            </div>
+            <button class="btn primary" type="submit">Upload Resume</button>
+          </form>
+        </section>
+
+        <!-- MESSAGES -->
+        <section class="panel" id="panel-messages">
+          <div class="panel-head">
+            <h2>Contact Messages</h2>
+            <div class="actions-row" style="margin-top:0">
+              <select id="messageFilter" style="width:auto">
+                <option value="all">All messages</option>
+                <option value="unread">Unread only</option>
+              </select>
+              <button class="btn small" id="refreshMessagesBtn" type="button">Refresh</button>
+            </div>
+          </div>
+          <div class="item-list" id="messagesList"></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="panel" id="panel-settings">
+          <div class="panel-head">
+            <h2>Website Settings &amp; Security</h2>
+          </div>
+          <form id="settingsForm" class="sub-card">
+            <h3>Public Website Configuration</h3>
+            <div class="form-grid">
+              <div class="field"><label>Browser Tab Title</label><input name="site_title" maxlength="160"></div>
+              <div class="field"><label>Navbar Brand Name</label><input name="brand_name" maxlength="80"></div>
+              <div class="field full"><label>SEO Meta Description</label><input name="site_description" maxlength="320"></div>
+              <div class="field"><label>Hero Eyebrow Text</label><input name="hero_eyebrow" maxlength="160"></div>
+              <div class="field"><label>Footer Text</label><input name="footer_text" maxlength="200"></div>
+              <div class="field">
+                <label>Default Visitor Theme</label>
+                <select name="default_theme">
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label class="checkbox-row"><input type="checkbox" name="contact_form_enabled"> Enable public contact form</label>
+              </div>
+              <div class="field full">
+                <label class="checkbox-row"><input type="checkbox" name="show_certifications"> Show Certifications &amp; Courses section</label>
+              </div>
+              <div class="field full">
+                <label class="checkbox-row"><input type="checkbox" name="show_research"> Show Research &amp; Publications section</label>
+              </div>
+              <div class="field full">
+                <label class="checkbox-row"><input type="checkbox" name="show_experience"> Show Experience section</label>
+              </div>
+            </div>
+            <div class="actions-row">
+              <button class="btn primary" type="submit">Save Website Settings</button>
+            </div>
+          </form>
+
+          <form id="passwordForm" class="sub-card">
+            <h3>Change Admin Password</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label for="newPasswordInput">New Password (min 8 characters)</label>
+                <input id="newPasswordInput" type="password" required minlength="8" autocomplete="new-password">
+              </div>
+              <div class="field">
+                <label for="confirmPasswordInput">Confirm New Password</label>
+                <input id="confirmPasswordInput" type="password" required minlength="8" autocomplete="new-password">
+              </div>
+            </div>
+            <div class="actions-row">
+              <button class="btn primary" type="submit">Update Password</button>
+            </div>
+          </form>
+
+          <div class="sub-card">
+            <h3>Database Backup</h3>
+            <p class="muted">Download a complete JSON backup of all portfolio data and messages stored in Supabase.</p>
+            <button class="btn" id="exportBackupBtn" type="button">Download JSON Backup</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- PREVIEW MODAL -->
+  <div class="modal" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="previewTitle">Preview</h2>
+        <button class="btn small" id="closePreviewBtn" type="button">Close</button>
+      </div>
+      <div id="previewContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
